@@ -1,0 +1,292 @@
+#:import Window kivy.core.window.Window
+
+<BlueButton@Button>:
+    font_size: '20sp'
+    size_hint: None, None
+    height: '56dp'
+    width: max(self.texture_size[0] + dp(36), dp(140))
+    background_normal: ''
+    background_color: 0,0,0,0
+    color: 1,1,1,1
+    canvas.before:
+        Color: 
+            rgba: app.colors['primary'] if self.state == 'normal' else app.colors['primary_dark']
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [24,]
+
+<ChoiceButton@Button>:
+    font_size: '18sp'
+    size_hint_y: None
+    height: '56dp'
+    background_normal: ''
+    background_color: 0,0,0,0
+    color: 1,1,1,1
+    canvas.before:
+        Color:
+            rgba: app.colors['choice_bg'] if self.state=='normal' else app.colors['choice_bg_pressed']
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [18,]
+
+<BaseScreen@Screen>:
+    canvas.before:
+        Color:
+            rgba: 1,1,1,1
+        Rectangle:
+            size: self.size
+            pos: self.pos
+
+<HomeScreen@BaseScreen>:
+    name: 'home'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '20dp'
+        spacing: '16dp'
+        canvas.before:
+            Color:
+                rgba: app.colors['bg']
+            Rectangle:
+                size: self.size
+                pos: self.pos
+        
+        # Encabezado
+        BoxLayout:
+            size_hint_y: None
+            height: '120dp'
+            padding: '8dp'
+            canvas.before:
+                Color:
+                    rgba: app.colors['header']
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [28,]
+            AnchorLayout:
+                anchor_x: 'center'
+                anchor_y: 'center'
+                Label:
+                    text: 'Bienvenido a SIGMA'
+                    font_size: '36sp'
+                    bold: True
+                    color: 1,1,1,1
+        
+        # Contenido
+        Widget:
+            size_hint_y: None
+            height: '8dp'
+        Label:
+            text: 'Elige la dificultad y presiona Empezar'
+            font_size: '18sp'
+            color: 1,1,1,0.95
+            size_hint_y: None
+            height: self.texture_size[1] + dp(8)
+        
+        BoxLayout:
+            size_hint_y: None
+            height: '60dp'
+            spacing: '12dp'
+            AnchorLayout:
+                anchor_x: 'center'
+                anchor_y: 'center'
+                BoxLayout:
+                    spacing: '12dp'
+                    size_hint_x: None
+                    width: self.minimum_width
+                    BlueButton:
+                        text: 'Fácil'
+                        on_release: app.set_difficulty('easy')
+                    BlueButton:
+                        text: 'Intermedio'
+                        on_release: app.set_difficulty('medium')
+                    BlueButton:
+                        text: 'Difícil'
+                        on_release: app.set_difficulty('hard')
+        
+        Label:
+            id: diff_label
+            text: app.difficulty_label
+            font_size: '16sp'
+            color: 1,1,1,0.85
+            size_hint_y: None
+            height: self.texture_size[1] + dp(6)
+        
+        Widget:
+            size_hint_y: None
+            height: '10dp'
+        
+        AnchorLayout:
+            anchor_x: 'center'
+            BlueButton:
+                text: 'Empezar ▶'
+                on_release: app.start_game()
+        
+        Widget:
+        
+        BoxLayout:
+            size_hint_y: None
+            height: '80dp'
+            padding: '10dp'
+            canvas.before:
+                Color:
+                    rgba: app.colors['footer']
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [22,]
+            Label:
+                text: 'Responde preguntas adaptadas a tu nivel escolar.'
+                color: 1,1,1,0.95
+                font_size: '15sp'
+
+<GameScreen@BaseScreen>:
+    name: 'game'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '12dp'
+        canvas.before:
+            Color:
+                rgba: app.colors['bg']
+            Rectangle:
+                size: self.size
+                pos: self.pos
+        
+        # Barra superior con progreso y tiempo
+        BoxLayout:
+            size_hint_y: None
+            height: '72dp'
+            spacing: '12dp'
+            canvas.before:
+                Color:
+                    rgba: app.colors['header']
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [24,]
+            BoxLayout:
+                orientation: 'vertical'
+                padding: '8dp'
+                Label:
+                    text: f"Pregunta {app.current_index+1} / {app.total_questions}"
+                    color: 1,1,1,0.95
+                    font_size: '16sp'
+                ProgressBar:
+                    max: app.time_per_question
+                    value: app.time_left
+                    size_hint_y: None
+                    height: '10dp'
+            AnchorLayout:
+                anchor_x: 'right'
+                anchor_y: 'center'
+                Label:
+                    text: f"⏱ {int(app.time_left)}s"
+                    color: 1,1,1,1
+                    font_size: '20sp'
+                    bold: True
+        
+        # Enunciado
+        AnchorLayout:
+            anchor_x: 'center'
+            anchor_y: 'center'
+            canvas.before:
+                Color:
+                    rgba: app.colors['card']
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [24,]
+            Label:
+                id: question_lbl
+                text: app.current_question
+                color: 1,1,1,1
+                font_size: '34sp'
+                bold: True
+        
+        # Opciones
+        GridLayout:
+            id: choices_grid
+            cols: 1
+            spacing: '10dp'
+            size_hint_y: None
+            height: self.minimum_height
+            padding: '4dp'
+        
+        Widget:
+        
+        BoxLayout:
+            size_hint_y: None
+            height: '64dp'
+            spacing: '10dp'
+            BlueButton:
+                text: 'Saltar ↷'
+                on_release: app.skip_question()
+            BlueButton:
+                text: 'Salir ⏹'
+                on_release: app.end_game()
+
+<ResultScreen@BaseScreen>:
+    name: 'result'
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '20dp'
+        spacing: '16dp'
+        canvas.before:
+            Color:
+                rgba: app.colors['bg']
+            Rectangle:
+                size: self.size
+                pos: self.pos
+        
+        BoxLayout:
+            size_hint_y: None
+            height: '120dp'
+            padding: '10dp'
+            canvas.before:
+                Color:
+                    rgba: app.colors['header']
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [28,]
+            AnchorLayout:
+                anchor_x: 'center'
+                anchor_y: 'center'
+                Label:
+                    text: 'Resultados'
+                    font_size: '34sp'
+                    color: 1,1,1,1
+                    bold: True
+        
+        Label:
+            text: f"Puntaje: {app.score} / {app.total_questions}"
+            color: 1,1,1,0.95
+            font_size: '24sp'
+            size_hint_y: None
+            height: self.texture_size[1] + dp(8)
+        Label:
+            text: f"Precisión: {int(app.accuracy*100)}% | Dificultad: {app.difficulty_label}"
+            color: 1,1,1,0.9
+            font_size: '18sp'
+            size_hint_y: None
+            height: self.texture_size[1] + dp(8)
+        
+        Widget:
+        
+        BoxLayout:
+            size_hint_y: None
+            height: '64dp'
+            spacing: '12dp'
+            BlueButton:
+                text: 'Jugar de nuevo'
+                on_release: app.restart()
+            BlueButton:
+                text: 'Inicio'
+                on_release: app.go_home()
+
+ScreenManager:
+    HomeScreen:
+    GameScreen:
+    ResultScreen:
